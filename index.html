@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FloreIA — Dashboard Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f6f7f9;--surface:#fff;--surface2:#f0f2f5;
+  --border:#e4e7ec;--border2:#d0d5dd;
+  --text:#1a1f2e;--text2:#4a5568;--text3:#8a94a6;
+  --sage:#5a7a5a;--sage-l:#e8f0e8;--sage-m:#8fad8f;
+  --amber:#c07a2a;--amber-l:#fef3e2;
+  --blue:#2d6be4;--blue-l:#eff4ff;
+  --red:#d94040;--red-l:#fff0f0;
+  --green:#2d8a4e;--green-l:#edfaf3;
+  --purple:#7c4dff;--purple-l:#f3eeff;
+  --radius:10px;--radius-sm:6px;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+
+.sidebar{width:224px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:50}
+.sidebar-logo{padding:1.1rem 1.25rem 0.9rem;border-bottom:1px solid var(--border)}
+.logo{font-size:1.1rem;font-weight:600;color:var(--text)}
+.logo span{color:var(--sage)}
+.env-badge{font-size:0.62rem;background:var(--sage-l);color:var(--sage);padding:2px 8px;border-radius:20px;margin-top:4px;display:inline-block;font-weight:500}
+.nav{padding:0.6rem 0.75rem;flex:1;overflow-y:auto}
+.nav-section{font-size:0.6rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);padding:0.6rem 0.5rem 0.2rem;margin-top:0.3rem}
+.nav-item{display:flex;align-items:center;gap:9px;padding:0.48rem 0.6rem;border-radius:var(--radius-sm);cursor:pointer;font-size:0.81rem;color:var(--text2);transition:all 0.15s;margin-bottom:2px;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:var(--bg);color:var(--text)}
+.nav-item.active{background:var(--sage-l);color:var(--sage);font-weight:500}
+.nav-icon{width:16px;text-align:center;font-size:0.85rem;flex-shrink:0}
+.nav-badge{margin-left:auto;font-size:0.6rem;background:var(--sage);color:#fff;padding:1px 6px;border-radius:10px}
+.nav-badge.new{background:var(--purple)}
+.sidebar-footer{padding:0.9rem 1rem;border-top:1px solid var(--border)}
+.user-row{display:flex;align-items:center;gap:8px}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:var(--sage-l);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:600;color:var(--sage);flex-shrink:0}
+.user-name{font-size:0.78rem;font-weight:500;color:var(--text)}
+.user-role{font-size:0.67rem;color:var(--text3)}
+
+.main{margin-left:224px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 1.75rem;height:54px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40}
+.page-title{font-size:0.88rem;font-weight:500;color:var(--text)}
+.page-subtitle{font-size:0.72rem;color:var(--text3);margin-top:1px}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:0.42rem 0.9rem;border-radius:var(--radius-sm);font-size:0.78rem;font-family:'Inter',sans-serif;cursor:pointer;font-weight:500;transition:all 0.15s;border:none}
+.btn-ghost{background:none;border:1px solid var(--border);color:var(--text2)}
+.btn-ghost:hover{border-color:var(--border2);background:var(--bg)}
+.btn-primary{background:var(--sage);color:#fff}
+.btn-primary:hover{background:#4d6a4d}
+.btn-danger{background:var(--red-l);color:var(--red);border:1px solid #ffc9c9}
+.btn-purple{background:var(--purple-l);color:var(--purple);border:1px solid #c8aaff}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 2px #c8f7d8}
+
+.content{padding:1.75rem;flex:1}
+.tab-panels .tab-panel{display:none}
+.tab-panels .tab-panel.active{display:block}
+
+.section-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.25rem}
+.section-header h2{font-size:0.95rem;font-weight:600;color:var(--text)}
+.section-header p{font-size:0.75rem;color:var(--text3);margin-top:3px}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.2rem}
+.card+.card{margin-top:0.9rem}
+.card-title{font-size:0.82rem;font-weight:600;color:var(--text);margin-bottom:0.1rem}
+.card-sub{font-size:0.72rem;color:var(--text3);margin-bottom:0.9rem}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.15rem}
+.stat-label{font-size:0.68rem;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.35rem}
+.stat-value{font-size:1.5rem;font-weight:600;color:var(--text);line-height:1}
+.stat-delta{font-size:0.7rem;margin-top:0.25rem}
+.stat-delta.up{color:var(--green)}
+.stat-delta.down{color:var(--red)}
+
+.form-group{margin-bottom:0.9rem}
+.form-label{font-size:0.76rem;font-weight:500;color:var(--text2);display:block;margin-bottom:0.3rem}
+.form-hint{font-size:0.68rem;color:var(--text3);margin-top:0.2rem}
+.form-input,.form-select,.form-textarea{width:100%;padding:0.48rem 0.7rem;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:'Inter',sans-serif;font-size:0.8rem;color:var(--text);background:var(--surface);outline:none;transition:border-color 0.2s}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--sage)}
+.form-textarea{resize:vertical;min-height:75px;line-height:1.6}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:0.7rem}
+
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:0.65rem 0;border-bottom:1px solid var(--border)}
+.toggle-row:last-child{border-bottom:none}
+.toggle-label{font-size:0.8rem;font-weight:500;color:var(--text)}
+.toggle-desc{font-size:0.7rem;color:var(--text3);margin-top:1px}
+.toggle{position:relative;width:34px;height:19px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:var(--border2);border-radius:20px;cursor:pointer;transition:0.2s}
+.toggle-slider::before{content:'';position:absolute;width:13px;height:13px;left:3px;top:3px;background:#fff;border-radius:50%;transition:0.2s}
+.toggle input:checked+.toggle-slider{background:var(--sage)}
+.toggle input:checked+.toggle-slider::before{transform:translateX(15px)}
+
+.he-table{width:100%;border-collapse:collapse;font-size:0.78rem}
+.he-table th{text-align:left;font-size:0.65rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text3);padding:0.45rem 0.7rem;border-bottom:1px solid var(--border);background:var(--bg)}
+.he-table td{padding:0.6rem 0.7rem;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle}
+.he-table tr:hover td{background:var(--bg)}
+.he-table tr:last-child td{border-bottom:none}
+.he-name-cell{display:flex;align-items:center;gap:7px}
+.he-dot-sm{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.he-name-sm{font-weight:500;color:var(--text);font-size:0.8rem}
+.he-latin-sm{font-size:0.68rem;color:var(--text3);font-style:italic}
+.tag{display:inline-block;font-size:0.63rem;padding:2px 7px;border-radius:4px;font-weight:500}
+.tag-sage{background:var(--sage-l);color:var(--sage)}
+.tag-amber{background:var(--amber-l);color:var(--amber)}
+.tag-red{background:var(--red-l);color:var(--red)}
+.tag-blue{background:var(--blue-l);color:var(--blue)}
+.tag-green{background:var(--green-l);color:var(--green)}
+.tag-purple{background:var(--purple-l);color:var(--purple)}
+.action-btn{background:none;border:none;cursor:pointer;padding:3px 5px;border-radius:4px;color:var(--text3);font-size:0.78rem;transition:all 0.15s}
+.action-btn:hover{background:var(--bg);color:var(--text)}
+.action-btn.del:hover{background:var(--red-l);color:var(--red)}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:200;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius);width:540px;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.15)}
+.modal-header{padding:1.1rem 1.4rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:0.88rem;font-weight:600;color:var(--text)}
+.modal-close{background:none;border:none;cursor:pointer;font-size:1rem;color:var(--text3);padding:3px;border-radius:4px}
+.modal-close:hover{background:var(--bg);color:var(--text)}
+.modal-body{padding:1.4rem}
+.modal-footer{padding:0.9rem 1.4rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:7px}
+
+.range-row{display:flex;align-items:center;gap:10px}
+.range-row input[type=range]{flex:1;accent-color:var(--sage)}
+.range-val{font-size:0.78rem;font-weight:500;color:var(--sage);min-width:20px;text-align:center}
+
+.color-options{display:flex;gap:7px;flex-wrap:wrap;margin-top:0.35rem}
+.color-opt{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all 0.15s}
+.color-opt.selected,.color-opt:hover{border-color:var(--border2);transform:scale(1.1)}
+
+.code-block{background:#1e2433;border-radius:var(--radius-sm);padding:0.9rem 1.1rem;font-family:'Courier New',monospace;font-size:0.72rem;color:#a8d8a8;line-height:1.7;position:relative;overflow-x:auto}
+.code-comment{color:#6a7a6a}
+.copy-btn{position:absolute;top:7px;right:7px;background:#2d3748;color:#8fad8f;border:none;padding:3px 9px;border-radius:4px;font-size:0.67rem;cursor:pointer}
+.copy-btn:hover{background:#3d4f64}
+
+.bar-chart{display:flex;flex-direction:column;gap:7px;margin-top:0.4rem}
+.bar-row{display:flex;align-items:center;gap:9px}
+.bar-label{font-size:0.73rem;color:var(--text2);width:130px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{flex:1;height:7px;background:var(--bg);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;background:var(--sage);transition:width 0.6s ease}
+.bar-fill.amber{background:var(--amber)}
+.bar-fill.blue{background:var(--blue)}
+.bar-fill.muted{background:var(--border2)}
+.bar-count{font-size:0.7rem;color:var(--text3);width:28px;text-align:right;flex-shrink:0}
+
+.sparkline-wrap{display:flex;align-items:flex-end;gap:3px;height:38px;margin-top:0.4rem}
+.spark-bar{flex:1;border-radius:2px 2px 0 0;background:var(--sage-l);transition:height 0.3s;cursor:pointer}
+.spark-bar:hover{background:var(--sage-m)}
+
+.q-item{display:flex;align-items:flex-start;gap:9px;padding:0.6rem 0;border-bottom:1px solid var(--border)}
+.q-item:last-child{border-bottom:none}
+.q-icon{width:24px;height:24px;border-radius:50%;background:var(--blue-l);display:flex;align-items:center;justify-content:center;font-size:0.68rem;color:var(--blue);flex-shrink:0;margin-top:1px}
+.q-text{font-size:0.78rem;color:var(--text);line-height:1.4}
+.q-meta{font-size:0.66rem;color:var(--text3);margin-top:2px}
+
+/* ── FAQ MODULE ── */
+.faq-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;overflow:hidden}
+.faq-header{display:flex;align-items:center;gap:10px;padding:0.8rem 1rem;cursor:pointer;user-select:none}
+.faq-header:hover{background:var(--bg)}
+.faq-q{font-size:0.82rem;font-weight:500;color:var(--text);flex:1}
+.faq-category{font-size:0.62rem;padding:2px 7px;border-radius:4px;background:var(--sage-l);color:var(--sage);font-weight:500;flex-shrink:0}
+.faq-status{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.faq-status.pub{background:#2ecc71}
+.faq-status.draft{background:var(--amber)}
+.faq-toggle{color:var(--text3);font-size:0.75rem;flex-shrink:0;transition:transform 0.2s}
+.faq-body{display:none;padding:0 1rem 0.9rem;border-top:1px solid var(--border)}
+.faq-body.open{display:block}
+.faq-body textarea{width:100%;border:1px solid var(--border);border-radius:6px;padding:0.5rem 0.7rem;font-size:0.78rem;font-family:'Inter',sans-serif;color:var(--text);resize:vertical;min-height:70px;outline:none;line-height:1.5;margin-top:0.7rem}
+.faq-body textarea:focus{border-color:var(--sage)}
+.faq-actions{display:flex;gap:6px;margin-top:0.6rem}
+
+/* ── BLOG MODULE ── */
+.blog-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
+.blog-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.blog-card-header{background:var(--bg);padding:0.75rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.blog-card-title{font-size:0.82rem;font-weight:500;color:var(--text);line-height:1.4}
+.blog-card-body{padding:0.9rem 1rem}
+.blog-meta{display:flex;gap:8px;align-items:center;margin-bottom:0.6rem;flex-wrap:wrap}
+.blog-excerpt{font-size:0.75rem;color:var(--text3);line-height:1.5;margin-bottom:0.75rem}
+.blog-seo-row{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.seo-label{font-size:0.67rem;color:var(--text3);width:90px;flex-shrink:0}
+.seo-bar-track{flex:1;height:5px;background:var(--bg);border-radius:3px;overflow:hidden}
+.seo-bar-fill{height:100%;border-radius:3px;transition:width 0.5s}
+.seo-score{font-size:0.67rem;font-weight:500;width:28px;text-align:right;flex-shrink:0}
+.blog-footer{display:flex;gap:6px;padding:0.7rem 1rem;border-top:1px solid var(--border)}
+
+/* ── INTEGRATION ── */
+.preview-device{background:#1e2433;border-radius:10px;padding:1.25rem;margin-top:0.9rem}
+.preview-browser-bar{background:#2d3748;border-radius:5px;padding:5px 10px;display:flex;align-items:center;gap:7px;margin-bottom:0.9rem}
+.browser-dot{width:7px;height:7px;border-radius:50%}
+.browser-url{flex:1;background:#1a2233;border-radius:4px;padding:2px 7px;font-size:0.62rem;color:#6a8a6a;margin-left:5px}
+.preview-site{background:var(--surface);border-radius:7px;min-height:160px;position:relative;padding:0.9rem;overflow:hidden}
+.site-header-mock{height:32px;background:var(--bg);border-radius:4px;margin-bottom:7px}
+.site-content-mock{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.site-block{height:55px;background:var(--bg);border-radius:4px}
+.widget-bubble{position:absolute;bottom:10px;right:10px;background:var(--sage);color:#fff;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:0.9rem;cursor:pointer;box-shadow:0 3px 10px rgba(90,122,90,0.4);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 3px 10px rgba(90,122,90,0.4)}50%{box-shadow:0 3px 18px rgba(90,122,90,0.7)}}
+.widget-chat-preview{position:absolute;bottom:54px;right:10px;background:var(--surface);border:1px solid var(--border);border-radius:9px;width:190px;padding:0.65rem;box-shadow:0 6px 20px rgba(0,0,0,0.1)}
+.wcp-header{font-size:0.7rem;font-weight:600;color:var(--text);margin-bottom:5px}
+.wcp-msg{font-size:0.63rem;color:var(--text2);background:var(--bg);border-radius:5px;padding:4px 7px;margin-bottom:3px;line-height:1.4}
+.wcp-input{width:100%;border:1px solid var(--border);border-radius:5px;padding:3px 7px;font-size:0.62rem;margin-top:3px;outline:none}
+
+/* SEO MODULE in blog editor */
+.seo-checker{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.8rem 1rem;margin-top:0.75rem}
+.seo-checker-title{font-size:0.73rem;font-weight:600;color:var(--text);margin-bottom:0.6rem;display:flex;align-items:center;gap:6px}
+.seo-check-item{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.seo-check-icon{font-size:0.75rem;flex-shrink:0;width:16px}
+.seo-check-text{font-size:0.73rem;color:var(--text2)}
+
+#toast{position:fixed;bottom:1.4rem;right:1.4rem;background:var(--text);color:#fff;padding:0.65rem 1.1rem;border-radius:8px;font-size:0.8rem;opacity:0;transform:translateY(10px);transition:all 0.3s;z-index:999;pointer-events:none}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo">Flore<span>IA</span></div>
+    <div class="env-badge">✦ Admin · Configuration</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Vue d'ensemble</div>
+    <button class="nav-item" onclick="switchTab('analytics',this)">
+      <span class="nav-icon">📊</span> Analytics
+    </button>
+    <div class="nav-section">Agent IA</div>
+    <button class="nav-item active" onclick="switchTab('agent',this)">
+      <span class="nav-icon">🤖</span> Comportement
+    </button>
+    <button class="nav-item" onclick="switchTab('knowledge',this)">
+      <span class="nav-icon">🌿</span> Base HE
+      <span class="nav-badge">8</span>
+    </button>
+    <div class="nav-section">Contenu & SEO</div>
+    <button class="nav-item" onclick="switchTab('faq',this)">
+      <span class="nav-icon">❓</span> FAQ
+      <span class="nav-badge">6</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('blog',this)">
+      <span class="nav-icon">✍️</span> Blog & Articles
+      <span class="nav-badge new">Nouveau</span>
+    </button>
+    <div class="nav-section">Déploiement</div>
+    <button class="nav-item" onclick="switchTab('integration',this)">
+      <span class="nav-icon">🔌</span> Intégration
+    </button>
+    <button class="nav-item" onclick="switchTab('appearance',this)">
+      <span class="nav-icon">🎨</span> Apparence
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-row">
+      <div class="user-avatar">AB</div>
+      <div>
+        <div class="user-name">Amal Benchekroun</div>
+        <div class="user-role">Administratrice</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="pageTitle">Comportement de l'agent</div>
+      <div class="page-subtitle" id="pageSubtitle">Personnalisez la personnalité et les réponses de l'agent</div>
+    </div>
+    <div class="topbar-actions">
+      <div style="display:flex;align-items:center;gap:5px;font-size:0.73rem;color:var(--green)"><div class="status-dot"></div> Agent actif</div>
+      <button class="btn btn-ghost" onclick="showToast('Modifications annulées')">Annuler</button>
+      <button class="btn btn-primary" onclick="showToast('✓ Configuration sauvegardée')">💾 Sauvegarder</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="tab-panels">
+
+      <!-- AGENT -->
+      <div class="tab-panel active" id="tab-agent">
+        <div class="grid-2" style="align-items:start">
+          <div>
+            <div class="card">
+              <div class="card-title">Identité de l'agent</div>
+              <div class="card-sub">Nom, personnalité et présentation</div>
+              <div class="form-group"><label class="form-label">Nom de l'agent</label><input class="form-input" value="Léa"></div>
+              <div class="form-group"><label class="form-label">Titre affiché</label><input class="form-input" value="Conseillère aromathérapie"></div>
+              <div class="form-group"><label class="form-label">Message d'accueil</label><textarea class="form-textarea">Bonjour ! Je suis Léa, votre conseillère en aromathérapie 🌱 Comment puis-je vous aider ?</textarea></div>
+              <div class="form-group"><label class="form-label">Ton de communication</label>
+                <select class="form-select"><option selected>Bienveillant & professionnel</option><option>Expert & technique</option><option>Chaleureux & accessible</option></select>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">Langue</div><div class="card-sub">Paramètres de langue</div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Principale</label><select class="form-select"><option selected>Français</option><option>Anglais</option><option>Arabe</option></select></div>
+                <div class="form-group"><label class="form-label">Secondaire</label><select class="form-select"><option>Aucune</option><option selected>Anglais</option><option>Arabe</option></select></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="card-title">Comportement & réponses</div><div class="card-sub">Règles de génération</div>
+              <div class="form-group"><label class="form-label">Longueur des réponses</label>
+                <div class="range-row"><span style="font-size:0.7rem;color:var(--text3)">Courte</span><input type="range" min="1" max="5" value="3" oninput="this.nextElementSibling.textContent=this.value"><span class="range-val">3</span><span style="font-size:0.7rem;color:var(--text3)">Longue</span></div>
+              </div>
+              <div class="form-group"><label class="form-label">Profondeur technique</label>
+                <div class="range-row"><span style="font-size:0.7rem;color:var(--text3)">Grand public</span><input type="range" min="1" max="5" value="2" oninput="this.nextElementSibling.textContent=this.value"><span class="range-val">2</span><span style="font-size:0.7rem;color:var(--text3)">Expert</span></div>
+              </div>
+              <div style="border-top:1px solid var(--border);padding-top:0.9rem;margin-top:0.4rem">
+                <div class="toggle-row"><div><div class="toggle-label">Générer des protocoles</div><div class="toggle-desc">Proposer des protocoles step-by-step</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+                <div class="toggle-row"><div><div class="toggle-label">Avertissement médical</div><div class="toggle-desc">Disclaimer santé à chaque protocole</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+                <div class="toggle-row"><div><div class="toggle-label">Suggestions de produits</div><div class="toggle-desc">Proposer les produits du catalogue</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+                <div class="toggle-row"><div><div class="toggle-label">Utiliser la FAQ</div><div class="toggle-desc">L'agent répond depuis la base FAQ</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+                <div class="toggle-row"><div><div class="toggle-label">Suggérer des articles blog</div><div class="toggle-desc">Liens vers articles pertinents</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">Instructions personnalisées</div><div class="card-sub">Règles métier injectées dans le prompt</div>
+              <textarea class="form-textarea" style="min-height:100px" placeholder="Ex: Toujours mentionner la gamme Bio Premium en premier. Ne jamais recommander sans huile végétale..."></textarea>
+              <div class="form-hint">Injectées dans le prompt système de l'agent IA.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KNOWLEDGE BASE -->
+      <div class="tab-panel" id="tab-knowledge">
+        <div class="section-header">
+          <div><h2>Base de connaissances — Huiles essentielles</h2><p>8 huiles configurées · Dernière mise à jour il y a 2 jours</p></div>
+          <button class="btn btn-primary" onclick="openModal('heModal')">+ Ajouter une HE</button>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:0.65rem 0.9rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;background:var(--bg)">
+            <input class="form-input" type="text" placeholder="Rechercher..." style="max-width:220px;padding:0.32rem 0.65rem;font-size:0.76rem">
+            <select class="form-select" style="max-width:150px;padding:0.32rem 0.65rem;font-size:0.76rem"><option>Toutes familles</option><option>Relaxant</option><option>Tonique</option><option>Digestif</option><option>Respiratoire</option></select>
+            <span style="margin-left:auto;font-size:0.72rem;color:var(--text3)">8 résultats</span>
+          </div>
+          <table class="he-table"><thead><tr><th>Huile essentielle</th><th>Famille</th><th>Voies</th><th>Précautions</th><th>Statut</th><th></th></tr></thead>
+          <tbody id="heTableBody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- FAQ -->
+      <div class="tab-panel" id="tab-faq">
+        <div class="section-header">
+          <div><h2>Base FAQ — Questions fréquentes</h2><p>6 questions configurées · Utilisées par l'agent pour répondre automatiquement</p></div>
+          <div style="display:flex;gap:7px">
+            <button class="btn btn-purple" onclick="showToast('✨ Génération IA des FAQ en cours...')">✨ Générer avec l'IA</button>
+            <button class="btn btn-primary" onclick="openModal('faqModal')">+ Nouvelle question</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap">
+          <span class="tag tag-sage" style="cursor:pointer;padding:4px 10px">Toutes (6)</span>
+          <span class="tag" style="cursor:pointer;padding:4px 10px;background:var(--bg);color:var(--text3)">Utilisation (3)</span>
+          <span class="tag" style="cursor:pointer;padding:4px 10px;background:var(--bg);color:var(--text3)">Sécurité (2)</span>
+          <span class="tag" style="cursor:pointer;padding:4px 10px;background:var(--bg);color:var(--text3)">Produits (1)</span>
+        </div>
+
+        <div id="faqList"></div>
+      </div>
+
+      <!-- BLOG -->
+      <div class="tab-panel" id="tab-blog">
+        <div class="section-header">
+          <div><h2>Blog & Articles SEO</h2><p>Gérez vos articles et optimisez leur référencement naturel</p></div>
+          <div style="display:flex;gap:7px">
+            <button class="btn btn-purple" onclick="openModal('blogAIModal')">✨ Générer un article IA</button>
+            <button class="btn btn-primary" onclick="openModal('blogModal')">+ Nouvel article</button>
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:1.25rem">
+          <div class="stat-card"><div class="stat-label">Articles publiés</div><div class="stat-value">4</div></div>
+          <div class="stat-card"><div class="stat-label">Brouillons</div><div class="stat-value">2</div></div>
+          <div class="stat-card"><div class="stat-label">Score SEO moy.</div><div class="stat-value">74<span style="font-size:0.9rem">/100</span></div><div class="stat-delta up">↑ Bon</div></div>
+          <div class="stat-card"><div class="stat-label">Vues ce mois</div><div class="stat-value">1 240</div><div class="stat-delta up">↑ +34%</div></div>
+        </div>
+
+        <div class="blog-grid" id="blogGrid"></div>
+      </div>
+
+      <!-- INTEGRATION -->
+      <div class="tab-panel" id="tab-integration">
+        <div class="grid-2" style="align-items:start">
+          <div>
+            <div class="card">
+              <div class="card-title">Paramètres techniques</div><div class="card-sub">Configuration du déploiement</div>
+              <div class="form-group"><label class="form-label">Domaines autorisés</label><input class="form-input" value="www.marque-aromatique.com"></div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Position</label><select class="form-select"><option selected>Bas droite</option><option>Bas gauche</option><option>Inline</option></select></div>
+                <div class="form-group"><label class="form-label">Délai d'apparition</label><select class="form-select"><option>Immédiat</option><option selected>5 secondes</option><option>10 secondes</option></select></div>
+              </div>
+              <div class="toggle-row"><div><div class="toggle-label">Mode mobile plein écran</div><div class="toggle-desc">Adaptatif sur smartphone</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="card-title">Aperçu intégration</div><div class="card-sub">Simulation sur le site client</div>
+              <div class="preview-device">
+                <div class="preview-browser-bar"><div class="browser-dot" style="background:#ff5f57"></div><div class="browser-dot" style="background:#febc2e"></div><div class="browser-dot" style="background:#28c840"></div><div class="browser-url">www.marque-aromatique.com</div></div>
+                <div class="preview-site">
+                  <div class="site-header-mock"></div><div class="site-content-mock"><div class="site-block"></div><div class="site-block"></div><div class="site-block"></div></div>
+                  <div class="widget-chat-preview"><div class="wcp-header">🌿 Léa — Conseillère</div><div class="wcp-msg">Bonjour ! Je peux vous conseiller sur nos huiles essentielles ✨</div><input class="wcp-input" placeholder="Votre question..."></div>
+                  <div class="widget-bubble">🌿</div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">Clé API</div><div class="card-sub">Accès sécurisé</div>
+              <div class="form-group"><label class="form-label">Clé de production</label><div style="display:flex;gap:5px"><input class="form-input" type="password" value="flia_prod_k8x2m9n4q7wz" readonly><button class="btn btn-ghost" style="flex-shrink:0;padding:0.4rem 0.6rem" onclick="showToast('Clé copiée !')">📋</button></div></div>
+              <button class="btn btn-danger" onclick="showToast('⚠️ Confirmer la régénération ?')">🔄 Régénérer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- APPEARANCE -->
+      <div class="tab-panel" id="tab-appearance">
+        <div class="grid-2" style="align-items:start">
+          <div>
+            <div class="card">
+              <div class="card-title">Couleur principale</div><div class="card-sub">Couleur du widget et des bulles agent</div>
+              <div class="color-options">
+                <div class="color-opt selected" style="background:#5a7a5a" onclick="selectColor(this,'#5a7a5a')"></div>
+                <div class="color-opt" style="background:#7a5a7a" onclick="selectColor(this,'#7a5a7a')"></div>
+                <div class="color-opt" style="background:#c07a2a" onclick="selectColor(this,'#c07a2a')"></div>
+                <div class="color-opt" style="background:#5a6a7a" onclick="selectColor(this,'#5a6a7a')"></div>
+                <div class="color-opt" style="background:#7a5a4a" onclick="selectColor(this,'#7a5a4a')"></div>
+                <div class="color-opt" style="background:#2d6be4" onclick="selectColor(this,'#2d6be4')"></div>
+              </div>
+              <div class="form-group" style="margin-top:0.7rem"><label class="form-label">Personnalisée</label><div style="display:flex;gap:6px;align-items:center"><input type="color" value="#5a7a5a" style="width:36px;height:34px;border:1px solid var(--border);border-radius:5px;padding:2px;cursor:pointer"><input class="form-input" value="#5a7a5a" style="flex:1"></div></div>
+            </div>
+            <div class="card">
+              <div class="card-title">Style & typographie</div><div class="card-sub">Apparence du widget</div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Police</label><select class="form-select"><option selected>Inter</option><option>Lato</option><option>Poppins</option><option>Héritage du site</option></select></div>
+                <div class="form-group"><label class="form-label">Arrondi des bulles</label><select class="form-select"><option>Carré</option><option selected>Arrondi</option><option>Très arrondi</option></select></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="card-title">Textes & labels</div><div class="card-sub">Libellés visibles par les clients</div>
+              <div class="form-group"><label class="form-label">Titre fenêtre chat</label><input class="form-input" value="Conseil aromathérapie"></div>
+              <div class="form-group"><label class="form-label">Sous-titre</label><input class="form-input" value="Posez votre question à Léa"></div>
+              <div class="form-group"><label class="form-label">Placeholder champ texte</label><input class="form-input" value="Décrivez votre besoin…"></div>
+              <div class="form-group"><label class="form-label">Bulle d'accroche</label><input class="form-input" value="💬 Besoin d'un conseil ?"></div>
+            </div>
+            <div class="card">
+              <div class="card-title">Suggestions rapides</div><div class="card-sub">Chips affichées au démarrage</div>
+              <div id="chipsList">
+                <div style="display:flex;gap:5px;margin-bottom:5px;align-items:center"><input class="form-input" value="😴 Stress & sommeil" style="flex:1;padding:0.38rem 0.65rem;font-size:0.76rem"><button class="action-btn del" onclick="this.parentElement.remove()">✕</button></div>
+                <div style="display:flex;gap:5px;margin-bottom:5px;align-items:center"><input class="form-input" value="💪 Douleurs musculaires" style="flex:1;padding:0.38rem 0.65rem;font-size:0.76rem"><button class="action-btn del" onclick="this.parentElement.remove()">✕</button></div>
+                <div style="display:flex;gap:5px;margin-bottom:5px;align-items:center"><input class="form-input" value="🛡️ Renforcer l'immunité" style="flex:1;padding:0.38rem 0.65rem;font-size:0.76rem"><button class="action-btn del" onclick="this.parentElement.remove()">✕</button></div>
+              </div>
+              <button class="btn btn-ghost" style="margin-top:3px;font-size:0.73rem" onclick="addChip()">+ Ajouter</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANALYTICS -->
+      <div class="tab-panel" id="tab-analytics">
+        <div class="grid-4" style="margin-bottom:1.25rem">
+          <div class="stat-card"><div class="stat-label">Conversations</div><div class="stat-value">1 284</div><div class="stat-delta up">↑ +18% ce mois</div></div>
+          <div class="stat-card"><div class="stat-label">Messages échangés</div><div class="stat-value">8 470</div><div class="stat-delta up">↑ +22%</div></div>
+          <div class="stat-card"><div class="stat-label">Satisfaction</div><div class="stat-value">94%</div><div class="stat-delta up">↑ +2pts</div></div>
+          <div class="stat-card"><div class="stat-label">Conversion</div><div class="stat-value">12%</div><div class="stat-delta down">↓ -1pt</div></div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="card">
+              <div class="card-title">Conversations — 30 jours</div>
+              <div class="sparkline-wrap" id="sparkline"></div>
+              <div style="display:flex;justify-content:space-between;margin-top:3px"><span style="font-size:0.62rem;color:var(--text3)">1 juin</span><span style="font-size:0.62rem;color:var(--text3)">30 juin</span></div>
+            </div>
+            <div class="card">
+              <div class="card-title">Huiles les plus demandées</div><div class="card-sub">Sur 1 284 conversations</div>
+              <div class="bar-chart">
+                <div class="bar-row"><span class="bar-label">Lavande vraie</span><div class="bar-track"><div class="bar-fill" style="width:88%"></div></div><span class="bar-count">320</span></div>
+                <div class="bar-row"><span class="bar-label">Tea Tree</span><div class="bar-track"><div class="bar-fill" style="width:65%"></div></div><span class="bar-count">238</span></div>
+                <div class="bar-row"><span class="bar-label">Menthe poivrée</span><div class="bar-track"><div class="bar-fill" style="width:54%"></div></div><span class="bar-count">197</span></div>
+                <div class="bar-row"><span class="bar-label">Eucalyptus radié</span><div class="bar-track"><div class="bar-fill" style="width:48%"></div></div><span class="bar-count">174</span></div>
+                <div class="bar-row"><span class="bar-label">Camomille romaine</span><div class="bar-track"><div class="bar-fill" style="width:36%"></div></div><span class="bar-count">130</span></div>
+                <div class="bar-row"><span class="bar-label">Ylang-ylang</span><div class="bar-track"><div class="bar-fill amber" style="width:27%"></div></div><span class="bar-count">98</span></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="card-title">Intentions fréquentes</div><div class="card-sub">Ce que les utilisateurs cherchent</div>
+              <div class="bar-chart">
+                <div class="bar-row"><span class="bar-label">Stress & sommeil</span><div class="bar-track"><div class="bar-fill" style="width:82%"></div></div><span class="bar-count">31%</span></div>
+                <div class="bar-row"><span class="bar-label">Douleurs & sport</span><div class="bar-track"><div class="bar-fill blue" style="width:58%"></div></div><span class="bar-count">22%</span></div>
+                <div class="bar-row"><span class="bar-label">Immunité & hiver</span><div class="bar-track"><div class="bar-fill" style="width:44%"></div></div><span class="bar-count">17%</span></div>
+                <div class="bar-row"><span class="bar-label">Peau & beauté</span><div class="bar-track"><div class="bar-fill amber" style="width:34%"></div></div><span class="bar-count">13%</span></div>
+                <div class="bar-row"><span class="bar-label">Digestion</span><div class="bar-track"><div class="bar-fill blue" style="width:22%"></div></div><span class="bar-count">8%</span></div>
+                <div class="bar-row"><span class="bar-label">Autre</span><div class="bar-track"><div class="bar-fill muted" style="width:12%"></div></div><span class="bar-count">9%</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">Dernières questions</div><div class="card-sub">Questions récentes des visiteurs</div>
+              <div class="q-item"><div class="q-icon">💬</div><div><div class="q-text">Quelle huile pour un enfant de 5 ans pour dormir ?</div><div class="q-meta">Il y a 3 min · Sans réponse produit</div></div></div>
+              <div class="q-item"><div class="q-icon">💬</div><div><div class="q-text">Lavande et camomille peuvent-elles être mélangées ?</div><div class="q-meta">Il y a 11 min · Protocole généré</div></div></div>
+              <div class="q-item"><div class="q-icon">💬</div><div><div class="q-text">Allergie arachides — huiles végétales à éviter ?</div><div class="q-meta">Il y a 24 min · Redirigé professionnel</div></div></div>
+              <div class="q-item"><div class="q-icon">💬</div><div><div class="q-text">Comment utiliser l'eucalyptus pour un bébé ?</div><div class="q-meta">Il y a 38 min · Contre-indication signalée</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL HE -->
+<div class="modal-overlay" id="heModal" onclick="if(event.target===this)closeModal('heModal')">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Ajouter une huile essentielle</div><button class="modal-close" onclick="closeModal('heModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label class="form-label">Nom commun *</label><input class="form-input" placeholder="Ex: Lavande vraie"></div><div class="form-group"><label class="form-label">Nom latin *</label><input class="form-input" placeholder="Lavandula angustifolia" style="font-style:italic"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Famille</label><select class="form-select"><option>Relaxant</option><option>Tonique</option><option>Digestif</option><option>Respiratoire</option></select></div><div class="form-group"><label class="form-label">Couleur</label><input type="color" value="#9b87c4" style="width:100%;height:36px;border:1px solid var(--border);border-radius:5px;padding:2px 4px;cursor:pointer"></div></div>
+      <div class="form-group"><label class="form-label">Propriétés</label><input class="form-input" placeholder="Ex: Calmante, cicatrisante, antispasmodique"></div>
+      <div class="form-group"><label class="form-label">Usages</label><input class="form-input" placeholder="Ex: Stress, insomnie, brûlures légères"></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Dilution</label><input class="form-input" placeholder="Ex: 2–3%"></div><div class="form-group"><label class="form-label">Voies</label><input class="form-input" placeholder="Ex: Cutanée, diffusion"></div></div>
+      <div class="form-group"><label class="form-label">Précautions</label><textarea class="form-textarea" placeholder="Contre-indications, populations sensibles..."></textarea></div>
+      <div class="form-group"><label class="form-label">Niveau de sécurité</label><div class="range-row"><span style="font-size:0.7rem;color:var(--text3)">Prudence</span><input type="range" min="1" max="5" value="4" oninput="this.nextElementSibling.textContent=this.value"><span class="range-val">4</span><span style="font-size:0.7rem;color:var(--text3)">Sûre</span></div></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('heModal')">Annuler</button><button class="btn btn-primary" onclick="closeModal('heModal');showToast('✓ Huile ajoutée à la base')">✓ Ajouter</button></div>
+  </div>
+</div>
+
+<!-- MODAL FAQ -->
+<div class="modal-overlay" id="faqModal" onclick="if(event.target===this)closeModal('faqModal')">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Nouvelle question FAQ</div><button class="modal-close" onclick="closeModal('faqModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Question *</label><input class="form-input" placeholder="Ex: Les huiles essentielles sont-elles sûres pendant la grossesse ?"></div>
+      <div class="form-group"><label class="form-label">Réponse *</label><textarea class="form-textarea" style="min-height:100px" placeholder="Rédigez la réponse complète que l'agent utilisera..."></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Catégorie</label><select class="form-select"><option>Utilisation</option><option>Sécurité</option><option>Produits</option><option>Livraison</option></select></div>
+        <div class="form-group"><label class="form-label">Statut</label><select class="form-select"><option selected>Publié</option><option>Brouillon</option></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Mots-clés associés</label><input class="form-input" placeholder="grossesse, sécurité, précautions, bébé..."><div class="form-hint">Aide l'agent à identifier les questions similaires.</div></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('faqModal')">Annuler</button><button class="btn btn-primary" onclick="closeModal('faqModal');showToast('✓ FAQ ajoutée')">✓ Ajouter</button></div>
+  </div>
+</div>
+
+<!-- MODAL BLOG MANUEL -->
+<div class="modal-overlay" id="blogModal" onclick="if(event.target===this)closeModal('blogModal')">
+  <div class="modal" style="width:620px">
+    <div class="modal-header"><div class="modal-title">Nouvel article</div><button class="modal-close" onclick="closeModal('blogModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Titre de l'article *</label><input class="form-input" placeholder="Ex: Les 5 meilleures huiles essentielles pour dormir"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Catégorie</label><select class="form-select"><option>Bien-être</option><option>Beauté</option><option>Santé naturelle</option><option>Guides pratiques</option></select></div>
+        <div class="form-group"><label class="form-label">Statut</label><select class="form-select"><option>Brouillon</option><option selected>Publié</option></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Extrait (méta-description)</label><textarea class="form-textarea" placeholder="Description courte pour Google (150–160 caractères)..."></textarea></div>
+      <div class="form-group"><label class="form-label">Contenu de l'article</label><textarea class="form-textarea" style="min-height:120px" placeholder="Rédigez le contenu ici..."></textarea></div>
+      <div style="border-top:1px solid var(--border);padding-top:0.9rem;margin-top:0.4rem">
+        <div class="form-group"><label class="form-label">🔍 Mot-clé principal (SEO)</label><input class="form-input" placeholder="Ex: huile essentielle sommeil"></div>
+        <div class="form-group"><label class="form-label">Mots-clés secondaires</label><input class="form-input" placeholder="lavande, insomnie, aromathérapie sommeil..."></div>
+        <div class="seo-checker">
+          <div class="seo-checker-title">📊 Analyse SEO en temps réel</div>
+          <div class="seo-check-item"><span class="seo-check-icon">✅</span><span class="seo-check-text">Titre contient le mot-clé principal</span></div>
+          <div class="seo-check-item"><span class="seo-check-icon">✅</span><span class="seo-check-text">Méta-description entre 150–160 caractères</span></div>
+          <div class="seo-check-item"><span class="seo-check-icon">⚠️</span><span class="seo-check-text">Contenu trop court — minimum 500 mots recommandés</span></div>
+          <div class="seo-check-item"><span class="seo-check-icon">❌</span><span class="seo-check-text">Aucune balise H2 détectée dans le contenu</span></div>
+          <div class="seo-check-item"><span class="seo-check-icon">✅</span><span class="seo-check-text">Mot-clé présent dans les 100 premiers mots</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('blogModal')">Annuler</button><button class="btn btn-primary" onclick="closeModal('blogModal');showToast('✓ Article sauvegardé')">💾 Sauvegarder</button></div>
+  </div>
+</div>
+
+<!-- MODAL BLOG IA -->
+<div class="modal-overlay" id="blogAIModal" onclick="if(event.target===this)closeModal('blogAIModal')">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">✨ Générer un article avec l'IA</div><button class="modal-close" onclick="closeModal('blogAIModal')">✕</button></div>
+    <div class="modal-body">
+      <div style="background:var(--purple-l);border:1px solid #c8aaff;border-radius:var(--radius-sm);padding:0.75rem 1rem;margin-bottom:1rem;font-size:0.78rem;color:var(--purple)">✨ L'IA génère un article SEO-optimisé basé sur votre base HE, vos mots-clés et les questions FAQ les plus fréquentes.</div>
+      <div class="form-group"><label class="form-label">Sujet ou mot-clé principal *</label><input class="form-input" placeholder="Ex: huile essentielle contre le stress"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Longueur cible</label><select class="form-select"><option>Court (300–500 mots)</option><option selected>Moyen (800–1000 mots)</option><option>Long (1500+ mots)</option></select></div>
+        <div class="form-group"><label class="form-label">Ton</label><select class="form-select"><option selected>Bienveillant & pédagogique</option><option>Expert</option><option>Inspirant</option></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Inclure dans l'article</label>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.78rem"><input type="checkbox" checked> Tableau des huiles recommandées</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.78rem"><input type="checkbox" checked> Protocole d'utilisation step-by-step</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.78rem"><input type="checkbox" checked> Section précautions & contre-indications</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.78rem"><input type="checkbox"> FAQ intégrée</label>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Mots-clés secondaires à intégrer</label><input class="form-input" placeholder="Ex: anxiété, tension, relaxation naturelle..."></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('blogAIModal')">Annuler</button><button class="btn btn-purple" onclick="closeModal('blogAIModal');showToast('✨ Génération en cours... (simulation)')">✨ Générer l'article</button></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const HE_DATA=[
+  {name:'Lavande vraie',latin:'Lavandula angustifolia',color:'#9b87c4',famille:'Relaxant',voies:'Cutanée · Diffusion',precautions:'Aucune',statut:'actif'},
+  {name:'Menthe poivrée',latin:'Mentha x piperita',color:'#5aad8f',famille:'Tonique',voies:'Cutanée · Olfactive',precautions:'Grossesse · Enfants',statut:'actif'},
+  {name:'Eucalyptus radié',latin:'Eucalyptus radiata',color:'#5aad8f',famille:'Respiratoire',voies:'Diffusion · Inhalation',precautions:'Enfants < 3 ans',statut:'actif'},
+  {name:'Citron',latin:'Citrus limon',color:'#f0c84e',famille:'Tonique',voies:'Diffusion · Cutanée',precautions:'Photosensibilisant',statut:'actif'},
+  {name:'Camomille romaine',latin:'Anthemis nobilis',color:'#e8c87a',famille:'Relaxant',voies:'Cutanée · Olfactive',precautions:'Allergie Astéracées',statut:'actif'},
+  {name:'Gingembre',latin:'Zingiber officinale',color:'#e09a5a',famille:'Digestif',voies:'Cutanée · Olfactive',precautions:'Dermocaustique',statut:'actif'},
+  {name:'Ylang-ylang',latin:'Cananga odorata',color:'#d4a0e0',famille:'Relaxant',voies:'Cutanée · Diffusion',precautions:'Petite quantité',statut:'actif'},
+  {name:'Tea Tree',latin:'Melaleuca alternifolia',color:'#7ab87a',famille:'Tonique',voies:'Cutanée',precautions:'Enfants < 6 ans',statut:'actif'},
+];
+const FAQ_DATA=[
+  {q:'Les huiles essentielles sont-elles sûres pendant la grossesse ?',a:'La majorité des huiles essentielles sont déconseillées pendant le 1er trimestre. Après le 4e mois, certaines peuvent être utilisées avec précaution : lavande vraie, camomille romaine. Consultez toujours un professionnel de santé.',cat:'Sécurité',statut:'pub'},
+  {q:'Comment diluer une huile essentielle ?',a:'Toujours diluer dans une huile végétale de qualité (jojoba, amande douce, argan). Pour adulte : 2–3%. Pour peau sensible ou enfant : 1%. Pour le visage : 0.5%.',cat:'Utilisation',statut:'pub'},
+  {q:'Peut-on ingérer les huiles essentielles ?',a:"L'ingestion est réservée à des usages thérapeutiques encadrés par un professionnel de santé. Nos produits sont conçus pour un usage cutané et olfactif uniquement.",cat:'Sécurité',statut:'pub'},
+  {q:'Quelle est la durée de conservation ?',a:"Huiles essentielles : 3–5 ans pour la plupart, 1–2 ans pour les agrumes. Conservez à l'abri de la lumière et de la chaleur, flacon bien fermé.",cat:'Produits',statut:'pub'},
+  {q:'Comment utiliser un diffuseur ?',a:'Ajoutez 5–10 gouttes dans votre diffuseur avec de l\'eau. Diffusez 20–30 minutes maximum, 2–3 fois par jour. Aérez la pièce entre les sessions.',cat:'Utilisation',statut:'pub'},
+  {q:'Les huiles essentielles sont-elles efficaces contre le stress ?',a:'Oui, plusieurs HE ont des propriétés adaptogènes et anxiolytiques reconnues : lavande vraie, camomille romaine, ylang-ylang. L\'olfaction est la voie la plus rapide pour agir sur le système nerveux.',cat:'Utilisation',statut:'draft'},
+];
+const BLOG_DATA=[
+  {title:'5 huiles essentielles incontournables pour un sommeil réparateur',cat:'Bien-être',date:'18 juin 2026',statut:'pub',seo:{global:88,motcle:92,lisibilite:80,longueur:90}},
+  {title:'Guide complet : comment choisir son huile végétale de support',cat:'Guides pratiques',date:'12 juin 2026',statut:'pub',seo:{global:76,motcle:84,lisibilite:72,longueur:70}},
+  {title:'Aromathérapie et sport : récupérer naturellement après l\'effort',cat:'Santé naturelle',date:'5 juin 2026',statut:'pub',seo:{global:82,motcle:88,lisibilite:78,longueur:85}},
+  {title:'Tea Tree : l\'antiseptique naturel aux 1000 usages',cat:'Guides pratiques',date:'28 mai 2026',statut:'pub',seo:{global:91,motcle:95,lisibilite:88,longueur:92}},
+  {title:'Huiles essentielles pour enfants : ce qu\'il faut savoir',cat:'Sécurité',date:'—',statut:'draft',seo:{global:45,motcle:60,lisibilite:40,longueur:30}},
+  {title:'Les meilleures HE pour la peau sensible et la beauté naturelle',cat:'Beauté',date:'—',statut:'draft',seo:{global:38,motcle:50,lisibilite:42,longueur:20}},
+];
+
+function renderHETable(){
+  document.getElementById('heTableBody').innerHTML=HE_DATA.map(h=>{
+    const pt=h.precautions==='Aucune'?`<span class="tag tag-green">${h.precautions}</span>`:`<span class="tag tag-amber">${h.precautions}</span>`;
+    return`<tr><td><div class="he-name-cell"><div class="he-dot-sm" style="background:${h.color}"></div><div><div class="he-name-sm">${h.name}</div><div class="he-latin-sm">${h.latin}</div></div></div></td><td><span class="tag tag-sage">${h.famille}</span></td><td style="font-size:0.72rem;color:var(--text3)">${h.voies}</td><td>${pt}</td><td><span class="tag tag-green">● Actif</span></td><td><button class="action-btn" onclick="showToast('Édition...')">✏️</button><button class="action-btn del" onclick="if(confirm('Supprimer ?'))this.closest('tr').remove()">🗑️</button></td></tr>`;
+  }).join('');
+}
+
+function renderFAQ(){
+  document.getElementById('faqList').innerHTML=FAQ_DATA.map((f,i)=>`
+    <div class="faq-item">
+      <div class="faq-header" onclick="toggleFAQ(${i})">
+        <div class="faq-status ${f.statut}"></div>
+        <div class="faq-q">${f.q}</div>
+        <span class="faq-category">${f.cat}</span>
+        <span class="tag ${f.statut==='pub'?'tag-green':'tag-amber'}" style="flex-shrink:0">${f.statut==='pub'?'Publié':'Brouillon'}</span>
+        <span class="faq-toggle" id="ft${i}">▼</span>
+      </div>
+      <div class="faq-body" id="fb${i}">
+        <textarea>${f.a}</textarea>
+        <div class="faq-actions">
+          <button class="btn btn-primary" style="font-size:0.73rem" onclick="showToast('✓ FAQ sauvegardée')">💾 Sauvegarder</button>
+          <button class="btn btn-ghost" style="font-size:0.73rem" onclick="showToast('Statut mis à jour')">⇄ Changer statut</button>
+          <button class="btn btn-danger" style="font-size:0.73rem" onclick="this.closest('.faq-item').remove()">🗑️ Supprimer</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleFAQ(i){
+  const b=document.getElementById('fb'+i),t=document.getElementById('ft'+i);
+  b.classList.toggle('open');
+  t.textContent=b.classList.contains('open')?'▲':'▼';
+}
+
+function seoColor(v){return v>=80?'var(--green)':v>=60?'var(--amber)':'var(--red)'}
+
+function renderBlog(){
+  document.getElementById('blogGrid').innerHTML=BLOG_DATA.map(b=>`
+    <div class="blog-card">
+      <div class="blog-card-header">
+        <div class="blog-card-title">${b.title}</div>
+      </div>
+      <div class="blog-card-body">
+        <div class="blog-meta">
+          <span class="tag tag-blue">${b.cat}</span>
+          <span class="tag ${b.statut==='pub'?'tag-green':'tag-amber'}">${b.statut==='pub'?'Publié':'Brouillon'}</span>
+          ${b.date!=='—'?`<span style="font-size:0.67rem;color:var(--text3)">${b.date}</span>`:''}
+        </div>
+        <div style="margin-bottom:0.5rem">
+          <div style="font-size:0.68rem;font-weight:600;color:var(--text);margin-bottom:5px">Score SEO global : <span style="color:${seoColor(b.seo.global)}">${b.seo.global}/100</span></div>
+          <div class="blog-seo-row"><span class="seo-label">Mot-clé</span><div class="seo-bar-track"><div class="seo-bar-fill" style="width:${b.seo.motcle}%;background:${seoColor(b.seo.motcle)}"></div></div><span class="seo-score" style="color:${seoColor(b.seo.motcle)}">${b.seo.motcle}</span></div>
+          <div class="blog-seo-row"><span class="seo-label">Lisibilité</span><div class="seo-bar-track"><div class="seo-bar-fill" style="width:${b.seo.lisibilite}%;background:${seoColor(b.seo.lisibilite)}"></div></div><span class="seo-score" style="color:${seoColor(b.seo.lisibilite)}">${b.seo.lisibilite}</span></div>
+          <div class="blog-seo-row"><span class="seo-label">Longueur</span><div class="seo-bar-track"><div class="seo-bar-fill" style="width:${b.seo.longueur}%;background:${seoColor(b.seo.longueur)}"></div></div><span class="seo-score" style="color:${seoColor(b.seo.longueur)}">${b.seo.longueur}</span></div>
+        </div>
+      </div>
+      <div class="blog-footer">
+        <button class="btn btn-ghost" style="font-size:0.72rem;flex:1" onclick="showToast('Édition article...')">✏️ Éditer</button>
+        <button class="btn btn-purple" style="font-size:0.72rem;flex:1" onclick="showToast('✨ Amélioration SEO en cours...')">✨ Optimiser SEO</button>
+      </div>
+    </div>`).join('');
+}
+
+const TITLES={
+  analytics:['Analytics & Insights','Performance de l\'agent sur les 30 derniers jours'],
+  agent:['Comportement de l\'agent','Personnalisez la personnalité et les réponses de l\'agent'],
+  knowledge:['Base de connaissances','Gérez les huiles essentielles disponibles dans l\'agent'],
+  faq:['FAQ — Questions fréquentes','Base de réponses utilisée par l\'agent pour les questions récurrentes'],
+  blog:['Blog & Articles SEO','Créez et optimisez vos articles pour le référencement naturel'],
+  integration:['Intégration widget','Code et paramètres de déploiement sur le site client'],
+  appearance:['Apparence du widget','Personnalisez l\'interface visible par les clients'],
+};
+
+function switchTab(tab,el){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  if(el)el.classList.add('active');
+  document.getElementById('pageTitle').textContent=TITLES[tab][0];
+  document.getElementById('pageSubtitle').textContent=TITLES[tab][1];
+}
+
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.opacity='1';t.style.transform='translateY(0)';
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateY(10px)'},2500);
+}
+function selectColor(el,c){document.querySelectorAll('.color-opt').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');showToast('Couleur : '+c)}
+function addChip(){const d=document.createElement('div');d.style.cssText='display:flex;gap:5px;margin-bottom:5px;align-items:center';d.innerHTML=`<input class="form-input" placeholder="Nouvelle suggestion..." style="flex:1;padding:0.38rem 0.65rem;font-size:0.76rem"><button class="action-btn del" onclick="this.parentElement.remove()">✕</button>`;document.getElementById('chipsList').appendChild(d);d.querySelector('input').focus()}
+
+function buildSparkline(){
+  const data=[28,35,42,38,55,49,62,58,71,65,80,74,88,82,95,90,105,98,112,88,102,115,108,122,118,130,125,138,132,145];
+  const max=Math.max(...data);const w=document.getElementById('sparkline');
+  data.forEach(v=>{const b=document.createElement('div');b.className='spark-bar';b.style.height=Math.round((v/max)*100)+'%';b.title=v+' conv.';w.appendChild(b)});
+}
+
+renderHETable();renderFAQ();renderBlog();buildSparkline();
+</script>
+</body>
+</html>
